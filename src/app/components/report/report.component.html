@@ -1,0 +1,423 @@
+<div class="booking-report">
+  <!-- Report Header -->
+  <div class="report-header">
+    <div class="row align-items-center mb-4">
+      <div class="col-md-8">
+        <h2 class="mb-2">
+          <i class="pi pi-chart-bar me-2 text-primary"></i>
+          Booking Report
+        </h2>
+        <p class="text-muted mb-0">
+          Comprehensive analytics and insights for your bookings
+        </p>
+      </div>
+      <div class="col-md-4 text-md-end">
+        <button class="btn btn-outline-primary me-2" (click)="printReport()">
+          <i class="pi pi-print me-1"></i>
+          Print
+        </button>
+        <button class="btn btn-primary" (click)="exportReport()">
+          <i class="pi pi-download me-1"></i>
+          Export
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <div class="card summary-card border-0 shadow-sm h-100">
+        <div class="card-body text-center">
+          <div class="icon-wrapper mb-3">
+            <i class="pi pi-calendar fs-1 text-primary"></i>
+          </div>
+          <h3 class="mb-1">{{ reportData.totalBookings }}</h3>
+          <p class="text-muted mb-0">Total Bookings</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card summary-card border-0 shadow-sm h-100">
+        <div class="card-body text-center">
+          <div class="icon-wrapper mb-3">
+            <i class="pi pi-check-circle fs-1 text-success"></i>
+          </div>
+          <h3 class="mb-1">{{ reportData.byStatus.completed }}</h3>
+          <p class="text-muted mb-0">Completed</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card summary-card border-0 shadow-sm h-100">
+        <div class="card-body text-center">
+          <div class="icon-wrapper mb-3">
+            <i class="pi pi-clock fs-1 text-info"></i>
+          </div>
+          <h3 class="mb-1">{{ reportData.byStatus.scheduled }}</h3>
+          <p class="text-muted mb-0">Scheduled</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card summary-card border-0 shadow-sm h-100">
+        <div class="card-body text-center">
+          <div class="icon-wrapper mb-3">
+            <i class="pi pi-sun fs-1 text-warning"></i>
+          </div>
+          <h3 class="mb-1">{{ statistics.todayBookings }}</h3>
+          <p class="text-muted mb-0">Today's Bookings</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Status Breakdown -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white border-bottom">
+          <h5 class="mb-0">
+            <i class="pi pi-chart-pie me-2"></i>
+            Status Breakdown
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="status-item mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div class="d-flex align-items-center">
+                <p-tag value="Scheduled" severity="info" styleClass="me-2"></p-tag>
+                <span>Scheduled Bookings</span>
+              </div>
+              <strong>{{ reportData.byStatus.scheduled }}</strong>
+            </div>
+            <div class="progress" style="height: 10px;">
+              <div class="progress-bar bg-info" 
+                   [style.width.%]="(reportData.byStatus.scheduled / reportData.totalBookings * 100) || 0">
+              </div>
+            </div>
+          </div>
+
+          <div class="status-item mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div class="d-flex align-items-center">
+                <p-tag value="Ongoing" severity="warning" styleClass="me-2"></p-tag>
+                <span>Ongoing Bookings</span>
+              </div>
+              <strong>{{ reportData.byStatus.ongoing }}</strong>
+            </div>
+            <div class="progress" style="height: 10px;">
+              <div class="progress-bar bg-warning" 
+                   [style.width.%]="(reportData.byStatus.ongoing / reportData.totalBookings * 100) || 0">
+              </div>
+            </div>
+          </div>
+
+          <div class="status-item mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div class="d-flex align-items-center">
+                <p-tag value="Completed" severity="success" styleClass="me-2"></p-tag>
+                <span>Completed Bookings</span>
+              </div>
+              <strong>{{ reportData.byStatus.completed }}</strong>
+            </div>
+            <div class="progress" style="height: 10px;">
+              <div class="progress-bar bg-success" 
+                   [style.width.%]="(reportData.byStatus.completed / reportData.totalBookings * 100) || 0">
+              </div>
+            </div>
+          </div>
+
+          <div class="status-item">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div class="d-flex align-items-center">
+                <p-tag value="Cancelled" severity="danger" styleClass="me-2"></p-tag>
+                <span>Cancelled Bookings</span>
+              </div>
+              <strong>{{ reportData.byStatus.cancelled }}</strong>
+            </div>
+            <div class="progress" style="height: 10px;">
+              <div class="progress-bar bg-danger" 
+                   [style.width.%]="(reportData.byStatus.cancelled / reportData.totalBookings * 100) || 0">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Room Usage -->
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white border-bottom">
+          <h5 class="mb-0">
+            <i class="pi pi-building me-2"></i>
+            Room Usage
+          </h5>
+        </div>
+        <div class="card-body">
+          <div *ngFor="let room of reportData.byRoom" class="room-item mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div class="d-flex align-items-center">
+                <i class="pi pi-home me-2 text-primary"></i>
+                <span>{{ room.room }}</span>
+              </div>
+              <div>
+                <p-tag [value]="room.count + ' bookings'" styleClass="me-2"></p-tag>
+                <span class="badge bg-secondary">{{ room.percentage }}%</span>
+              </div>
+            </div>
+            <div class="progress" style="height: 10px;">
+              <div class="progress-bar" 
+                   [ngClass]="getProgressBarClass(room.percentage)"
+                   [style.width.%]="room.percentage">
+              </div>
+            </div>
+          </div>
+
+          <div *ngIf="reportData.byRoom.length === 0" class="text-center py-4 text-muted">
+            <i class="pi pi-inbox fs-3 mb-2 d-block"></i>
+            <p class="mb-0">No room usage data available</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Peak Hours & Top Organizers -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white border-bottom">
+          <h5 class="mb-0">
+            <i class="pi pi-clock me-2"></i>
+            Peak Booking Hours
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="list-group list-group-flush">
+            <div *ngFor="let peak of reportData.peakHours; let i = index" 
+                 class="list-group-item border-0 px-0">
+              <div class="d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center">
+                  <span class="rank-badge me-3" 
+                        [ngClass]="{'rank-gold': i === 0, 'rank-silver': i === 1, 'rank-bronze': i === 2}">
+                    #{{ i + 1 }}
+                  </span>
+                  <div>
+                    <strong>{{ peak.hour }}</strong>
+                    <p-tag [value]="peak.count + ' bookings'" 
+                           severity="info" 
+                           styleClass="ms-2">
+                    </p-tag>
+                  </div>
+                </div>
+                <div class="progress" style="width: 100px; height: 8px;">
+                  <div class="progress-bar bg-primary" 
+                       [style.width.%]="'(peak.count / reportData.peakHours[0]?.count * 100) || 0'">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div *ngIf="reportData.peakHours.length === 0" class="text-center py-4 text-muted">
+            <i class="pi pi-clock fs-3 mb-2 d-block"></i>
+            <p class="mb-0">No peak hours data available</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Organizers -->
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white border-bottom">
+          <h5 class="mb-0">
+            <i class="pi pi-users me-2"></i>
+            Top Organizers
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="list-group list-group-flush">
+            <div *ngFor="let organizer of reportData.topOrganizers; let i = index" 
+                 class="list-group-item border-0 px-0">
+              <div class="d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center">
+                  <span class="rank-badge me-3" 
+                        [ngClass]="{'rank-gold': i === 0, 'rank-silver': i === 1, 'rank-bronze': i === 2}">
+                    #{{ i + 1 }}
+                  </span>
+                  <div>
+                    <strong>{{ organizer.name }}</strong>
+                    <p-tag [value]="organizer.count + ' bookings'" 
+                           severity="success" 
+                           styleClass="ms-2">
+                    </p-tag>
+                  </div>
+                </div>
+                <div class="progress" style="width: 100px; height: 8px;">
+                  <div class="progress-bar bg-success" 
+                       [style.width.%]="'(organizer.count / reportData.topOrganizers[0]?.count * 100) || 0'">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div *ngIf="reportData.topOrganizers.length === 0" class="text-center py-4 text-muted">
+            <i class="pi pi-users fs-3 mb-2 d-block"></i>
+            <p class="mb-0">No organizer data available</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Today's Bookings -->
+  <div class="row g-4 mb-4">
+    <div class="col-12">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-gradient-warning text-white">
+          <h5 class="mb-0">
+            <i class="pi pi-calendar-plus me-2"></i>
+            Today's Schedule ({{ reportData.todayBookings.length }})
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div *ngFor="let booking of reportData.todayBookings" class="col-md-6 col-lg-4">
+              <div class="booking-card">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                  <h6 class="mb-0">{{ booking.title }}</h6>
+                  <p-tag [value]="'booking.status'" 
+                         [severity]="getStatusSeverity(booking.status!)">
+                  </p-tag>
+                </div>
+                <div class="booking-details">
+                  <p class="mb-1">
+                    <i class="pi pi-user me-2 text-muted"></i>
+                    {{ booking.organizer }}
+                  </p>
+                  <p class="mb-1">
+                    <i class="pi pi-building me-2 text-muted"></i>
+                    {{ booking.room }}
+                  </p>
+                  <p class="mb-0">
+                    <i class="pi pi-clock me-2 text-muted"></i>
+                    {{ booking.start_time }} - {{ booking.end_time }}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div *ngIf="reportData.todayBookings.length === 0" class="col-12">
+              <div class="text-center py-5 text-muted">
+                <i class="pi pi-calendar fs-1 mb-3 d-block"></i>
+                <h5>No Bookings Today</h5>
+                <p class="mb-0">There are no bookings scheduled for today</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent & Upcoming Bookings -->
+  <div class="row g-4">
+    <!-- Recent Bookings -->
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-gradient-primary text-white">
+          <h5 class="mb-0">
+            <i class="pi pi-history me-2"></i>
+            Recent Bookings
+          </h5>
+        </div>
+        <div class="card-body p-0">
+          <div class="list-group list-group-flush">
+            <div *ngFor="let booking of reportData.recentBookings" 
+                 class="list-group-item">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <strong>{{ booking.title }}</strong>
+                <p-tag [value]="'booking.status'" 
+                       [severity]="getStatusSeverity(booking.status!)">
+                </p-tag>
+              </div>
+              <div class="d-flex justify-content-between align-items-center text-muted small">
+                <span>
+                  <i class="pi pi-user me-1"></i>
+                  {{ booking.organizer }}
+                </span>
+                <span>
+                  <i class="pi pi-calendar me-1"></i>
+                  {{ booking.date | date: 'MMM dd, yyyy' }}
+                </span>
+              </div>
+            </div>
+
+            <div *ngIf="reportData.recentBookings.length === 0" 
+                 class="list-group-item text-center py-4">
+              <i class="pi pi-inbox text-muted fs-3 mb-2 d-block"></i>
+              <p class="text-muted mb-0">No recent bookings</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upcoming Bookings -->
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-gradient-success text-white">
+          <h5 class="mb-0">
+            <i class="pi pi-arrow-right me-2"></i>
+            Upcoming Bookings
+          </h5>
+        </div>
+        <div class="card-body p-0">
+          <div class="list-group list-group-flush">
+            <div *ngFor="let booking of reportData.upcomingBookings" 
+                 class="list-group-item">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <strong>{{ booking.title }}</strong>
+                <p-tag [value]="'booking.status'" 
+                       [severity]="getStatusSeverity(booking.status!)">
+                </p-tag>
+              </div>
+              <div class="d-flex justify-content-between align-items-center text-muted small">
+                <span>
+                  <i class="pi pi-building me-1"></i>
+                  {{ booking.room }}
+                </span>
+                <span>
+                  <i class="pi pi-clock me-1"></i>
+                  {{ booking.start_time }}
+                </span>
+              </div>
+            </div>
+
+            <div *ngIf="reportData.upcomingBookings.length === 0" 
+                 class="list-group-item text-center py-4">
+              <i class="pi pi-inbox text-muted fs-3 mb-2 d-block"></i>
+              <p class="text-muted mb-0">No upcoming bookings</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Report Footer -->
+  <div class="report-footer mt-4">
+    <div class="alert alert-info d-flex align-items-center">
+      <i class="pi pi-info-circle me-2 fs-5"></i>
+      <div>
+        <strong>Report Generated:</strong> {{ today | date: 'full' }}
+        <br>
+        <small>This report includes all booking data up to the current date.</small>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,530 @@
+<div class="booking-container">
+  <!-- Header Section -->
+  <div class="card mb-4">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-center flex-wrap">
+        <div>
+          <h2 class="mb-1">
+            <i class="pi pi-calendar me-2 text-primary"></i>
+            Event Bookings
+          </h2>
+          <p class="text-muted mb-0">Manage your event bookings and reservations</p>
+        </div>
+        <div class="d-flex gap-2 mt-3 mt-md-0">
+          <button 
+            pButton 
+            label="New Booking" 
+            icon="pi pi-plus" 
+            class="p-button-primary"
+            (click)="openNew()">
+          </button>
+          <button 
+            pButton 
+            label="Export" 
+            icon="pi pi-download" 
+            class="p-button-success"
+            (click)="exportExcel()">
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filter Section -->
+  <div class="card mb-4">
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-12 col-md-6 col-lg-3">
+          <label class="form-label fw-semibold">
+            <i class="pi pi-search me-1"></i>
+            Search
+          </label>
+          <span class="p-input-icon-left w-100">
+            <i class="pi pi-search"></i>
+            <input 
+              type="text" 
+              pInputText 
+              [(ngModel)]="searchValue"
+              (input)="applyFilters()"
+              placeholder="Search bookings..."
+              class="w-100">
+          </span>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-3">
+          <label class="form-label fw-semibold">
+            <i class="pi pi-info-circle me-1"></i>
+            Status
+          </label>
+          <p-dropdown 
+            [options]="statusOptions" 
+            [(ngModel)]="filter.status"
+            (onChange)="applyFilters()"
+            placeholder="Select status"
+            [showClear]="true"
+            styleClass="w-100">
+          </p-dropdown>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-3">
+          <label class="form-label fw-semibold">
+            <i class="pi pi-building me-1"></i>
+            Room
+          </label>
+          <p-dropdown 
+            [options]="roomOptions" 
+            [(ngModel)]="filter.room"
+            (onChange)="applyFilters()"
+            placeholder="Select room"
+            [showClear]="true"
+            styleClass="w-100">
+          </p-dropdown>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-3">
+          <label class="form-label fw-semibold">
+            <i class="pi pi-calendar-plus me-1"></i>
+            Date Range
+          </label>
+          <p-calendar 
+            [(ngModel)]="filter.dateRange"
+            (onSelect)="applyFilters()"
+            (onClearClick)="applyFilters()"
+            selectionMode="range"
+            [readonlyInput]="true"
+            placeholder="Select date range"
+            dateFormat="yy-mm-dd"
+            [showIcon]="true"
+            styleClass="w-100">
+          </p-calendar>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-end mt-3">
+        <button 
+          pButton 
+          label="Clear Filters" 
+          icon="pi pi-filter-slash" 
+          class="p-button-outlined p-button-secondary"
+          (click)="clearFilters()">
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table Section -->
+  <div class="card">
+    <div class="card-body">
+      <!-- Toolbar -->
+      <p-toolbar styleClass="mb-3 p-3 border-0 bg-light">
+        <ng-template pTemplate="left">
+          <div class="d-flex align-items-center">
+            <i class="pi pi-list me-2 text-primary fs-5"></i>
+            <span class="fw-semibold">Bookings List ({{ filteredBookings.length }})</span>
+          </div>
+        </ng-template>
+        
+        <ng-template pTemplate="right">
+          <button 
+            pButton 
+            label="Delete Selected" 
+            icon="pi pi-trash" 
+            class="p-button-danger"
+            [disabled]="!selectedBookings || !selectedBookings.length"
+            (click)="deleteSelectedBookings()">
+          </button>
+        </ng-template>
+      </p-toolbar>
+
+      <!-- Data Table -->
+      <p-table 
+        #dt
+        [value]="filteredBookings" 
+        [rows]="rows"
+        [paginator]="true"
+        [rowsPerPageOptions]="[5,10,25,50]"
+        [loading]="loading"
+        [(selection)]="selectedBookings"
+        [globalFilterFields]="['title','organizer','room','status']"
+        responsiveLayout="scroll"
+        [showCurrentPageReport]="true"
+        currentPageReportTemplate="Showing {first} to {last} of {totalRecords} bookings"
+        styleClass="p-datatable-striped p-datatable-gridlines">
+        
+        <ng-template pTemplate="header">
+          <tr>
+            <th style="width: 3rem">
+              <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
+            </th>
+            <th pSortableColumn="id">
+              ID <p-sortIcon field="id"></p-sortIcon>
+            </th>
+            <th pSortableColumn="title">
+              Title <p-sortIcon field="title"></p-sortIcon>
+            </th>
+            <th pSortableColumn="organizer">
+              Organizer <p-sortIcon field="organizer"></p-sortIcon>
+            </th>
+            <th pSortableColumn="room">
+              Room <p-sortIcon field="room"></p-sortIcon>
+            </th>
+            <th pSortableColumn="date">
+              Date <p-sortIcon field="date"></p-sortIcon>
+            </th>
+            <th>Time</th>
+            <th pSortableColumn="status">
+              Status <p-sortIcon field="status"></p-sortIcon>
+            </th>
+            <th>Actions</th>
+          </tr>
+        </ng-template>
+        
+        <ng-template pTemplate="body" let-booking>
+          <tr>
+            <td>
+              <p-tableCheckbox [value]="booking"></p-tableCheckbox>
+            </td>
+            <td>
+              <span class="badge bg-secondary">#{{ booking.id }}</span>
+            </td>
+            <td>
+              <div class="d-flex align-items-center">
+                <i class="pi pi-calendar-plus me-2 text-primary"></i>
+                <strong>{{ booking.title }}</strong>
+              </div>
+            </td>
+            <td>
+              <div class="d-flex align-items-center">
+                <i class="pi pi-user me-2 text-muted"></i>
+                {{ booking.organizer }}
+              </div>
+            </td>
+            <td>
+              <div class="d-flex align-items-center">
+                <i class="pi pi-building me-2 text-muted"></i>
+                {{ booking.room }}
+              </div>
+            </td>
+            <td>
+              <div class="d-flex align-items-center">
+                <i class="pi pi-calendar me-2 text-muted"></i>
+                {{ booking.date | date: 'MMM dd, yyyy' }}
+              </div>
+            </td>
+            <td>
+              <div class="d-flex align-items-center">
+                <i class="pi pi-clock me-2 text-muted"></i>
+                {{ booking.start_time }} - {{ booking.end_time }}
+              </div>
+            </td>
+            <td>
+              <p-tag 
+                [value]="booking.status" 
+                [severity]="getStatusSeverity(booking.status)"
+                [icon]="'pi ' + (booking.status === 'Completed' ? 'pi-check' : booking.status === 'Cancelled' ? 'pi-times' : booking.status === 'Ongoing' ? 'pi-spin pi-spinner' : 'pi-clock')">
+              </p-tag>
+            </td>
+            <td>
+              <div class="d-flex gap-2">
+                <button 
+                  pButton 
+                  icon="pi pi-eye" 
+                  class="p-button-rounded p-button-info p-button-sm"
+                  pTooltip="View Details"
+                  tooltipPosition="top"
+                  (click)="viewBooking(booking)">
+                </button>
+                <button 
+                  pButton 
+                  icon="pi pi-pencil" 
+                  class="p-button-rounded p-button-warning p-button-sm"
+                  pTooltip="Edit"
+                  tooltipPosition="top"
+                  (click)="editBooking(booking)">
+                </button>
+                <button 
+                  pButton 
+                  icon="pi pi-trash" 
+                  class="p-button-rounded p-button-danger p-button-sm"
+                  pTooltip="Delete"
+                  tooltipPosition="top"
+                  (click)="deleteBooking(booking)">
+                </button>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+        
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="9" class="text-center py-5">
+              <div class="empty-state">
+                <i class="pi pi-inbox display-1 text-muted mb-3"></i>
+                <h5 class="text-muted">No bookings found</h5>
+                <p class="text-muted">Try adjusting your filters or create a new booking</p>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  </div>
+</div>
+
+<!-- Create/Edit Dialog -->
+<p-dialog 
+  [(visible)]="displayDialog" 
+  [header]="isEditMode ? 'Edit Booking' : 'Create New Booking'"
+  [modal]="true"
+  [style]="{width: '50vw'}"
+  [breakpoints]="{'960px': '75vw', '640px': '90vw'}"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="booking-dialog">
+  
+  <ng-template pTemplate="content">
+    <div class="row g-3">
+      <div class="col-12">
+        <label class="form-label fw-semibold required">Title</label>
+        <input 
+          type="text" 
+          pInputText 
+          [(ngModel)]="booking.title"
+          placeholder="Enter booking title"
+          class="w-100">
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label fw-semibold required">Organizer</label>
+        <input 
+          type="text" 
+          pInputText 
+          [(ngModel)]="booking.organizer"
+          placeholder="Enter organizer name"
+          class="w-100">
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label fw-semibold required">Room</label>
+        <p-dropdown 
+          [options]="roomOptions.slice(1)" 
+          [(ngModel)]="booking.room"
+          placeholder="Select room"
+          optionLabel="label"
+          optionValue="value"
+          styleClass="w-100">
+        </p-dropdown>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label fw-semibold required">Date</label>
+        <p-calendar 
+          [(ngModel)]="booking.date"
+          [showIcon]="true"
+          dateFormat="yy-mm-dd"
+          placeholder="Select date"
+          styleClass="w-100">
+        </p-calendar>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label fw-semibold required">Start Time</label>
+        <p-calendar 
+          [(ngModel)]="booking.start_time"
+          [timeOnly]="true"
+          [showIcon]="true"
+          hourFormat="24"
+          placeholder="Select start time"
+          styleClass="w-100">
+        </p-calendar>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label fw-semibold required">End Time</label>
+        <p-calendar 
+          [(ngModel)]="booking.end_time"
+          [timeOnly]="true"
+          [showIcon]="true"
+          hourFormat="24"
+          placeholder="Select end time"
+          styleClass="w-100">
+        </p-calendar>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label fw-semibold required">Status</label>
+        <p-dropdown 
+          [options]="statusOptions.slice(1)" 
+          [(ngModel)]="booking.status"
+          placeholder="Select status"
+          optionLabel="label"
+          optionValue="value"
+          styleClass="w-100">
+        </p-dropdown>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label fw-semibold">Attendees</label>
+        <p-inputNumber 
+          [(ngModel)]="booking.attendees"
+          min="0"
+          placeholder="Number of attendees"
+          styleClass="w-100">
+        </p-inputNumber>
+      </div>
+
+      <div class="col-12">
+        <label class="form-label fw-semibold">Description</label>
+        <textarea 
+          pInputTextarea 
+          [(ngModel)]="booking.description"
+          rows="4"
+          placeholder="Enter booking description"
+          class="w-100">
+        </textarea>
+      </div>
+    </div>
+  </ng-template>
+  
+  <ng-template pTemplate="footer">
+    <button 
+      pButton 
+      label="Cancel" 
+      icon="pi pi-times" 
+      class="p-button-text"
+      (click)="hideDialog()">
+    </button>
+    <button 
+      pButton 
+      [label]="isEditMode ? 'Update' : 'Save'" 
+      icon="pi pi-check" 
+      class="p-button-primary"
+      (click)="saveBooking()">
+    </button>
+  </ng-template>
+</p-dialog>
+
+<!-- Detail View Dialog -->
+<p-dialog 
+  [(visible)]="displayDetailDialog" 
+  header="Booking Details"
+  [modal]="true"
+  [style]="{width: '50vw'}"
+  [breakpoints]="{'960px': '75vw', '640px': '90vw'}"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="booking-detail-dialog">
+  
+  <ng-template pTemplate="content">
+    <div *ngIf="selectedBooking" class="booking-details">
+      <div class="row g-4">
+        <div class="col-12">
+          <div class="detail-header">
+            <h4 class="mb-2">{{ selectedBooking.title }}</h4>
+            <p-tag 
+              [value]="selectedBooking.status" 
+              [severity]="getStatusSeverity(selectedBooking.status)"
+              styleClass="mb-3">
+            </p-tag>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="detail-item">
+            <label class="detail-label">
+              <i class="pi pi-user me-2"></i>
+              Organizer
+            </label>
+            <p class="detail-value">{{ selectedBooking.organizer }}</p>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="detail-item">
+            <label class="detail-label">
+              <i class="pi pi-building me-2"></i>
+              Room
+            </label>
+            <p class="detail-value">{{ selectedBooking.room }}</p>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="detail-item">
+            <label class="detail-label">
+              <i class="pi pi-calendar me-2"></i>
+              Date
+            </label>
+            <p class="detail-value">{{ selectedBooking.date | date: 'EEEE, MMMM dd, yyyy' }}</p>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="detail-item">
+            <label class="detail-label">
+              <i class="pi pi-clock me-2"></i>
+              Time
+            </label>
+            <p class="detail-value">{{ selectedBooking.start_time }} - {{ selectedBooking.end_time }}</p>
+          </div>
+        </div>
+
+        <div class="col-md-6" *ngIf="selectedBooking.attendees">
+          <div class="detail-item">
+            <label class="detail-label">
+              <i class="pi pi-users me-2"></i>
+              Attendees
+            </label>
+            <p class="detail-value">{{ selectedBooking.attendees }} people</p>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="detail-item">
+            <label class="detail-label">
+              <i class="pi pi-calendar-plus me-2"></i>
+              Created
+            </label>
+            <p class="detail-value">{{ selectedBooking.created_date | date: 'MMM dd, yyyy' }}</p>
+          </div>
+        </div>
+
+        <div class="col-12" *ngIf="selectedBooking.description">
+          <div class="detail-item">
+            <label class="detail-label">
+              <i class="pi pi-align-left me-2"></i>
+              Description
+            </label>
+            <p class="detail-value">{{ selectedBooking.description }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+  
+  <ng-template pTemplate="footer">
+    <button 
+      pButton 
+      label="Close" 
+      icon="pi pi-times" 
+      class="p-button-text"
+      (click)="hideDetailDialog()">
+    </button>
+    <button 
+      pButton 
+      label="Edit" 
+      icon="pi pi-pencil" 
+      class="p-button-primary"
+      (click)="hideDetailDialog(); editBooking(selectedBooking!)">
+    </button>
+  </ng-template>
+</p-dialog>
+
+<!-- Toast Messages -->
+<p-toast></p-toast>
+
+<!-- Confirmation Dialog -->
+<p-confirmDialog 
+  [style]="{width: '450px'}"
+  [baseZIndex]="10000">
+</p-confirmDialog>

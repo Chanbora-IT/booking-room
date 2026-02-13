@@ -1,0 +1,350 @@
+<div class="dashboard-container">
+  <!-- Page Header -->
+  <div class="row mb-4">
+    <div class="col-md-6">
+      <h2 class="fw-bold mb-1">
+        <i class="pi pi-calendar me-2 text-primary"></i>
+        Event Bookings
+      </h2>
+      <p class="text-muted">Manage your room bookings and schedules</p>
+    </div>
+    <div class="col-md-6 text-md-end">
+      <button class="btn btn-primary btn-lg" (click)="openNewDialog()">
+        <i class="pi pi-plus me-2"></i>
+        Add New Booking
+      </button>
+    </div>
+  </div>
+
+  <!-- Statistics Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-4 col-lg-3">
+      <app-stats-card
+        title="Total Bookings"
+        [value]="statistics.total"
+        icon="pi-calendar"
+        color="primary"
+        [trend]="12"
+        trendLabel="vs last month">
+      </app-stats-card>
+    </div>
+    <div class="col-md-4 col-lg-3">
+      <app-stats-card
+        title="Today's Bookings"
+        [value]="statistics.todayBookings"
+        icon="pi-clock"
+        color="info"
+        [trend]="5"
+        trendLabel="vs yesterday">
+      </app-stats-card>
+    </div>
+    <div class="col-md-4 col-lg-3">
+      <app-stats-card
+        title="Ongoing Events"
+        [value]="statistics.ongoing"
+        icon="pi-replay"
+        color="warning">
+      </app-stats-card>
+    </div>
+    <div class="col-md-4 col-lg-3">
+      <app-stats-card
+        title="Upcoming Week"
+        [value]="statistics.upcomingWeek"
+        icon="pi-calendar-plus"
+        color="success"
+        [trend]="8"
+        trendLabel="vs last week">
+      </app-stats-card>
+    </div>
+  </div>
+
+  <!-- Quick Stats Row -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body text-center">
+          <i class="pi pi-check-circle text-success fs-2 mb-2"></i>
+          <h3 class="mb-1">{{ statistics.completed }}</h3>
+          <p class="text-muted small mb-0">Completed</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body text-center">
+          <i class="pi pi-clock text-info fs-2 mb-2"></i>
+          <h3 class="mb-1">{{ statistics.scheduled }}</h3>
+          <p class="text-muted small mb-0">Scheduled</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body text-center">
+          <i class="pi pi-ban text-danger fs-2 mb-2"></i>
+          <h3 class="mb-1">{{ statistics.cancelled }}</h3>
+          <p class="text-muted small mb-0">Cancelled</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body text-center">
+          <i class="pi pi-building text-primary fs-2 mb-2"></i>
+          <h3 class="mb-1">{{ rooms.length - 1 }}</h3>
+          <p class="text-muted small mb-0">Available Rooms</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters & Search -->
+  <div class=" mt-4 border-1 shadow-sm mb-4">
+    <div class="card-body ">
+      <div class="row g-3">
+        <div class="col-md-4">
+          <div class="input-group">
+            <span class="input-group-text bg-white">
+              <i class="pi pi-search"></i>
+            </span>
+            <input 
+              type="text" 
+              class="form-control"
+              placeholder="Search bookings..."
+              (input)="onGlobalFilter($event)"
+              [(ngModel)]="globalFilterValue"
+            />
+          </div>
+        </div>
+        <div class="col-md-4">
+          <p-dropdown
+            [options]="rooms"
+            [(ngModel)]="selectedRoom"
+            placeholder="Filter by Room"
+            optionLabel="label"
+            optionValue="value"
+            [showClear]="true"
+            (onChange)="onRoomFilter($event)"
+            styleClass="w-100">
+          </p-dropdown>
+        </div>
+        <div class="col-md-4">
+          <p-dropdown
+            [options]="statuses"
+            [(ngModel)]="selectedStatus"
+            placeholder="Filter by Status"
+            optionLabel="label"
+            optionValue="value"
+            [showClear]="true"
+            (onChange)="onStatusFilter($event)"
+            styleClass="w-100 h-100">
+          </p-dropdown>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Bookings Table -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white border-bottom">
+      <h5 class="mb-0">
+        <i class="pi pi-list me-2"></i>
+        All Bookings
+      </h5>
+    </div>
+    <div class="card-body p-0">
+      <p-table 
+        [value]="filteredBookings" 
+        [paginator]="true" 
+        [rows]="10"
+        [rowsPerPageOptions]="[5, 10, 20, 50]"
+        [tableStyle]="{ 'min-width': '50rem' }"
+        styleClass="p-datatable-striped"
+        [rowHover]="true"
+        responsiveLayout="scroll">
+        
+        <ng-template pTemplate="header">
+          <tr>
+            <th pSortableColumn="title" style="width: 20%">
+              Title <p-sortIcon field="title"></p-sortIcon>
+            </th>
+            <th pSortableColumn="organizer" style="width: 15%">
+              Organizer <p-sortIcon field="organizer"></p-sortIcon>
+            </th>
+            <th pSortableColumn="room" style="width: 15%">
+              Room <p-sortIcon field="room"></p-sortIcon>
+            </th>
+            <th pSortableColumn="date" style="width: 15%">
+              Date <p-sortIcon field="date"></p-sortIcon>
+            </th>
+            <th style="width: 15%">Time</th>
+            <th pSortableColumn="status" style="width: 10%">
+              Status <p-sortIcon field="status"></p-sortIcon>
+            </th>
+            <th style="width: 10%">Actions</th>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="body" let-booking>
+          <tr [class.table-warning]="isToday(booking.date)">
+            <td>
+              <strong>{{ booking.title }}</strong>
+            </td>
+            <td>
+              <i class="pi pi-user me-2 text-muted"></i>
+              {{ booking.organizer }}
+            </td>
+            <td>
+              <i class="pi pi-building me-2 text-muted"></i>
+              {{ booking.room }}
+            </td>
+            <td>
+              {{ booking.date | date: 'MMM dd, yyyy' }}
+              <span *ngIf="isToday(booking.date)" class="badge bg-warning text-dark ms-2">
+                <i class="pi pi-star-fill"></i> Today
+              </span>
+            </td>
+            <td>
+              <i class="pi pi-clock me-2 text-muted"></i>
+              {{ booking.start_time }} - {{ booking.end_time }}
+            </td>
+            <td>
+              <span [class]="getStatusClass(booking.status)">
+                {{ booking.status }}
+              </span>
+            </td>
+            <td>
+              <div class="btn-group btn-group-sm">
+                <button 
+                  class="btn btn-outline-primary"
+                  pTooltip="Edit"
+                  tooltipPosition="top"
+                  (click)="openEditDialog(booking)">
+                  <i class="pi pi-pencil"></i>
+                </button>
+                <button 
+                  class="btn btn-outline-danger"
+                  pTooltip="Delete"
+                  tooltipPosition="top"
+                  (click)="deleteBooking(booking)">
+                  <i class="pi pi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="7" class="text-center py-5">
+              <div class="empty-state">
+                <i class="pi pi-inbox text-muted" style="font-size: 4rem;"></i>
+                <h5 class="mt-3 text-muted">No bookings found</h5>
+                <p class="text-muted">Create your first booking to get started</p>
+                <button class="btn btn-primary mt-2" (click)="openNewDialog()">
+                  <i class="pi pi-plus me-2"></i>Add Booking
+                </button>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  </div>
+
+  <!-- Today's Bookings & Upcoming -->
+  <div class="row g-4">
+    <!-- Today's Bookings -->
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-gradient-primary text-white">
+          <h5 class="mb-0">
+            <i class="pi pi-calendar me-2"></i>
+            Today's Schedule
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="list-group list-group-flush" *ngIf="todayBookings.length > 0">
+            <div *ngFor="let booking of todayBookings" 
+                 class="list-group-item border-start-0 border-end-0 px-0">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <h6 class="mb-1">{{ booking.title }}</h6>
+                  <small class="text-muted">
+                    <i class="pi pi-clock me-1"></i>
+                    {{ booking.start_time }} - {{ booking.end_time }}
+                  </small>
+                  <small class="text-muted ms-2">
+                    <i class="pi pi-building me-1"></i>
+                    {{ booking.room }}
+                  </small>
+                </div>
+                <span [class]="getStatusClass(booking.status!)">
+                  {{ booking.status }}
+                </span>
+              </div>
+            </div>
+          </div>
+          <div *ngIf="todayBookings.length === 0" class="text-center py-4">
+            <i class="pi pi-calendar text-muted fs-3"></i>
+            <p class="text-muted mt-2 mb-0">No bookings for today</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upcoming Bookings -->
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-gradient-success text-white">
+          <h5 class="mb-0">
+            <i class="pi pi-calendar-plus me-2"></i>
+            Upcoming This Week
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="list-group list-group-flush" *ngIf="upcomingBookings.length > 0">
+            <div *ngFor="let booking of upcomingBookings.slice(0, 5)" 
+                 class="list-group-item border-start-0 border-end-0 px-0">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <h6 class="mb-1">{{ booking.title }}</h6>
+                  <small class="text-muted">
+                    <i class="pi pi-calendar me-1"></i>
+                    {{ booking.date | date: 'MMM dd' }}
+                  </small>
+                  <small class="text-muted ms-2">
+                    <i class="pi pi-clock me-1"></i>
+                    {{ booking.start_time }}
+                  </small>
+                </div>
+                <span class="badge bg-light text-dark">
+                  {{ booking.room }}
+                </span>
+              </div>
+            </div>
+          </div>
+          <div *ngIf="upcomingBookings.length === 0" class="text-center py-4">
+            <i class="pi pi-calendar-plus text-muted fs-3"></i>
+            <p class="text-muted mt-2 mb-0">No upcoming bookings</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Dialog -->
+<app-booking-form
+  [(visible)]="displayDialog"
+  [booking]="selectedBooking"
+  [rooms]="rooms"
+  (onSave)="onBookingSaved($event)"
+  (onHide)="onDialogHide()">
+</app-booking-form>
+
+<!-- Toast Messages -->
+<p-toast position="top-right"></p-toast>
+
+<!-- Confirmation Dialog -->
+<p-confirmDialog></p-confirmDialog>

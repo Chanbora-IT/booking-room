@@ -1,0 +1,25 @@
+<div class="card stats-card h-100 border-0 shadow-sm" [class]="'stats-card-' + color">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-start">
+      <div class="flex-grow-1">
+        <p class="text-muted mb-2 small text-uppercase">{{ title }}</p>
+        <h2 class="mb-0 fw-bold">{{ value }}</h2>
+        <div class="mt-2" *ngIf="trend !== undefined">
+          <span class="badge" [class.bg-success]="[trend] >= [0]" [class.bg-danger]="[trend] < [0]">
+            <i class="pi" [class.pi-arrow-up]="[trend] >= [0]" [class.pi-arrow-down]="[trend] < [0]"></i>
+            {{ [trend] >= [0] ? '+' : '' }}{{ trend }}%
+          </span>
+          <span class="small text-muted ms-2" *ngIf="trendLabel">{{ trendLabel }}</span>
+        </div>
+      </div>
+      <div class="stats-icon">
+        <i class="pi {{ icon }}"></i>
+      </div>
+    </div>
+  </div>
+  <div class="card-footer bg-transparent border-0">
+    <small class="text-muted">
+      <i class="pi pi-clock me-1"></i>Updated just now
+    </small>
+  </div>
+</div>

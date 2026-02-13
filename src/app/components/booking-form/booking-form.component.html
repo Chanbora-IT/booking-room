@@ -1,0 +1,220 @@
+
+<p-dialog 
+  [(visible)]="visible" 
+  [header]="booking ? 'Edit Booking' : 'Add New Booking'"
+  [modal]="true" 
+  [style]="{ width: '650px' }"
+  [draggable]="false"
+  [resizable]="false"
+  [dismissableMask]="true"
+  styleClass="booking-form-dialog"
+  (onHide)="hideDialog()">
+  
+  <ng-template pTemplate="header">
+    <div class="d-flex align-items-center w-100">
+      <i class="pi pi-calendar me-2 text-primary fs-5"></i>
+      <h5 class="mb-0">{{ booking ? 'Edit Booking' : 'Add New Booking' }}</h5>
+    </div>
+  </ng-template>
+  
+  <form [formGroup]="bookingForm" (ngSubmit)="saveBooking()" class="booking-form">
+    <!-- Title Field -->
+    <div class="mb-3">
+      <label for="title" class="form-label">
+        <i class="pi pi-tag me-1"></i>
+        Title <span class="text-danger">*</span>
+      </label>
+      <input 
+        id="title"
+        type="text" 
+        pInputText 
+        formControlName="title"
+        class="form-control"
+        placeholder="e.g., Team Meeting, Client Presentation"
+        [class.is-invalid]="hasError('title')"
+      />
+      <div class="invalid-feedback" *ngIf="hasError('title')">
+        {{ getErrorMessage('title') }}
+      </div>
+      <div class="form-text">
+        Enter a descriptive title for the booking
+      </div>
+    </div>
+
+    <!-- Organizer Field -->
+    <div class="mb-3">
+      <label for="organizer" class="form-label">
+        <i class="pi pi-user me-1"></i>
+        Organizer <span class="text-danger">*</span>
+      </label>
+      <input 
+        id="organizer"
+        type="text" 
+        pInputText 
+        formControlName="organizer"
+        class="form-control"
+        placeholder="e.g., John Doe, Sarah Smith"
+        [class.is-invalid]="hasError('organizer')"
+      />
+      <div class="invalid-feedback" *ngIf="hasError('organizer')">
+        {{ getErrorMessage('organizer') }}
+      </div>
+    </div>
+
+    <!-- Room Dropdown -->
+    <div class="mb-3">
+      <label for="room" class="form-label">
+        <i class="pi pi-building me-1"></i>
+        Room <span class="text-danger">*</span>
+      </label>
+      <p-dropdown
+        id="room"
+        [options]="rooms.slice(1)"
+        formControlName="room"
+        placeholder="Select a room"
+        optionLabel="label"
+        optionValue="value"
+        [showClear]="true"
+        [class.is-invalid]="hasError('room')"
+        styleClass="w-100">
+      </p-dropdown>
+      <div class="invalid-feedback d-block" *ngIf="hasError('room')">
+        {{ getErrorMessage('room') }}
+      </div>
+    </div>
+
+    <!-- Date Field -->
+    <div class="mb-3">
+      <label for="date" class="form-label">
+        <i class="pi pi-calendar me-1"></i>
+        Date <span class="text-danger">*</span>
+      </label>
+      <p-calendar
+        id="date"
+        formControlName="date"
+        [showIcon]="true"
+        dateFormat="M dd, yy"
+        placeholder="Select booking date"
+        [minDate]="minDate"
+        [class.is-invalid]="hasError('date') || hasDateError"
+        styleClass="w-100">
+      </p-calendar>
+      <div class="invalid-feedback d-block" *ngIf="hasError('date')">
+        {{ getErrorMessage('date') }}
+      </div>
+      <div class="invalid-feedback d-block" *ngIf="hasDateError">
+        <i class="pi pi-exclamation-circle me-1"></i>
+        Date cannot be in the past
+      </div>
+    </div>
+
+    <!-- Time Fields Row -->
+    <div class="row g-3 mb-3">
+      <!-- Start Time -->
+      <div class="col-md-6">
+        <label for="start_time" class="form-label">
+          <i class="pi pi-clock me-1"></i>
+          Start Time <span class="text-danger">*</span>
+        </label>
+        <p-calendar
+          id="start_time"
+          formControlName="start_time"
+          [timeOnly]="true"
+          [showIcon]="true"
+          placeholder="HH:mm"
+          hourFormat="24"
+          [class.is-invalid]="hasError('start_time') || hasTimeError"
+          styleClass="w-100">
+        </p-calendar>
+        <div class="invalid-feedback d-block" *ngIf="hasError('start_time')">
+          {{ getErrorMessage('start_time') }}
+        </div>
+      </div>
+
+      <!-- End Time -->
+      <div class="col-md-6">
+        <label for="end_time" class="form-label">
+          <i class="pi pi-clock me-1"></i>
+          End Time <span class="text-danger">*</span>
+        </label>
+        <p-calendar
+          id="end_time"
+          formControlName="end_time"
+          [timeOnly]="true"
+          [showIcon]="true"
+          placeholder="HH:mm"
+          hourFormat="24"
+          [class.is-invalid]="hasError('end_time') || hasTimeError"
+          styleClass="w-100">
+        </p-calendar>
+        <div class="invalid-feedback d-block" *ngIf="hasError('end_time')">
+          {{ getErrorMessage('end_time') }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Time Validation Error -->
+    <div class="alert alert-danger d-flex align-items-center mb-3" role="alert" *ngIf="hasTimeError">
+      <i class="pi pi-exclamation-triangle me-2"></i>
+      <div>
+        End time must be after start time
+      </div>
+    </div>
+
+    <!-- Status Dropdown -->
+    <div class="mb-5">
+      <label for="status" class="form-label">
+        <i class="pi pi-flag me-1"></i>
+        Status <span class="text-danger">*</span>
+      </label>
+      <p-dropdown
+        id="status"
+        [options]="statuses"
+        formControlName="status"
+        placeholder="Select status"
+        optionLabel="label"
+        optionValue="value"
+        [class.is-invalid]="hasError('status')"
+        styleClass="w-100">
+        <ng-template let-status pTemplate="item">
+          <span class="badge" [ngClass]="status.bgColor">
+            {{ status.label }}
+          </span>
+        </ng-template>
+      </p-dropdown>
+      <div class="invalid-feedback d-block" *ngIf="hasError('status')">
+        {{ getErrorMessage('status') }}
+      </div>
+    </div>
+
+    <!-- Form Info Alert -->
+    <div class="alert alert-info d-flex align-items-start mb-1" role="alert">
+      <i class="pi pi-info-circle me-1 mt-1"></i>
+      <div>
+        <strong>Important:</strong> All fields marked with <span class="text-danger">*</span> are required. 
+        The system will automatically check for booking conflicts (same room, date, and overlapping time).
+      </div>
+    </div>
+
+  </form>
+
+  <ng-template pTemplate="footer">
+    <div class="d-flex justify-content-end gap-2">
+      <button 
+        type="button"
+        class="btn btn-secondary"
+        (click)="hideDialog()">
+        <i class="pi pi-times me-1"></i>
+        Cancel
+      </button>
+      <button 
+        type="button"
+        class="btn btn-primary"
+        (click)="saveBooking()"
+        [disabled]="bookingForm.invalid && submitted">
+        <i class="pi pi-check me-1"></i>
+        {{ booking ? 'Update' : 'Save' }} Booking
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>

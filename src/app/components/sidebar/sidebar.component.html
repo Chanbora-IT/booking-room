@@ -1,0 +1,44 @@
+<div class="sidebar" [ngClass]="{'collapsed': isCollapsed}">
+  <!-- Sidebar Header -->
+  <div class="sidebar-header">
+    <div class="header-content" *ngIf="!isCollapsed">
+      <i class="pi pi-th-large"></i>
+      <span class="header-title" >Menu</span>
+    </div>
+    <i class="pi pi-th-large icon-only" *ngIf="isCollapsed"></i>
+  </div>
+  
+  <!-- Sidebar Menu -->
+  <p-menu 
+    [model]="menuItems" 
+    styleClass="sidebar-menu"
+    [ngClass]="{'menu-collapsed': isCollapsed}">
+    <ng-template pTemplate="item" let-item>
+      <a class="p-menuitem-link" (click)="onMenuClick(item)">
+        <span class="p-menuitem-icon">
+          <i [class]="'pi ' + item.icon"></i>
+        </span>
+        <span class="p-menuitem-text " *ngIf="!isCollapsed">{{ item.label }}</span>
+        <p-badge 
+          *ngIf="item.badge && !isCollapsed" 
+          [value]="item.badge" 
+          severity="danger"
+          styleClass="menu-badge">
+        </p-badge>
+      </a>
+    </ng-template>
+  </p-menu>
+
+  <!-- Sidebar Footer -->
+  <div class="sidebar-footer" *ngIf="!isCollapsed">
+    <p-card styleClass="support-card ">
+      <ng-template pTemplate="content ">
+        <div class="support-content ">
+          <a href="#" class="support-link " >
+            Logout
+          </a>
+        </div>
+      </ng-template>
+    </p-card>
+  </div>
+</div>

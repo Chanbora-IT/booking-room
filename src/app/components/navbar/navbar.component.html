@@ -1,0 +1,36 @@
+<p-menubar [model]="menuItems" styleClass="bg-primary">
+  <ng-template pTemplate="start">
+    <button 
+      pButton 
+      icon="pi pi-bars" 
+      class="p-button-text p-button-plain me-3 d-lg-none" 
+      (click)="onToggleSidebar()">
+    </button>
+    
+    <a class="navbar-brand d-flex align-items-center text-white text-decoration-none" href="/">
+      <i class="pi pi-calendar me-2 fs-4"></i>
+      <span class="fw-bold">Event Booking Dashboard</span>
+    </a>
+  </ng-template>
+  
+  <ng-template pTemplate="end">
+    <div class="d-flex align-items-center gap-3">
+      <button 
+        pButton 
+        icon="pi pi-bell" 
+        class="p-button-text p-button-plain" 
+        badge="'3'" 
+        badgeSeverity="danger">
+      </button>
+      
+      <p-menu #userMenu [model]="userMenuItems" [popup]="true"></p-menu>
+      <button 
+        pButton 
+        icon="pi pi-user" 
+        label="Admin User" 
+        class="p-button-text p-button-plain"
+        (click)="userMenu.toggle($event)">
+      </button>
+    </div>
+  </ng-template>
+</p-menubar>
